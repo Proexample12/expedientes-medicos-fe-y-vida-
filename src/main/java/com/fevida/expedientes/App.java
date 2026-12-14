@@ -47,8 +47,23 @@ public class App extends Application {
         } else {
             engine.load(recurso.toExternalForm());
         }
-        stage.setTitle("Consultorio Médico Fe y Vida"); stage.setScene(new Scene(view,1250,850)); stage.show();
+        stage.setTitle("Consultorio Médico Fe y Vida");
+        stage.setScene(new Scene(view));
+        var limites = limitesIniciales(javafx.stage.Screen.getPrimary().getVisualBounds());
+        stage.setWidth(limites.getWidth());
+        stage.setHeight(limites.getHeight());
+        stage.setX(limites.getMinX());
+        stage.setY(limites.getMinY());
+        stage.show();
         puente.respaldoDiario();
+    }
+    static javafx.geometry.Rectangle2D limitesIniciales(javafx.geometry.Rectangle2D pantalla) {
+        double ancho = Math.min(1100, pantalla.getWidth() * 0.92);
+        double alto = Math.min(760, pantalla.getHeight() * 0.88);
+        return new javafx.geometry.Rectangle2D(
+                pantalla.getMinX() + (pantalla.getWidth() - ancho) / 2,
+                pantalla.getMinY() + (pantalla.getHeight() - alto) / 2,
+                ancho, alto);
     }
     static void conectarAtajos(WebView view) {
         view.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, evento -> {
