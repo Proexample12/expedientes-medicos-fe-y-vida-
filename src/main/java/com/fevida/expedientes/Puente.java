@@ -48,6 +48,16 @@ public class Puente {
             agregarColumna(c, "pacientes", "edad", "INTEGER");
             agregarColumna(c, "pacientes", "app", "TEXT");
             agregarColumna(c, "examenes_lab", "glob_rojos", "REAL");
+            s.execute("""
+                    CREATE TABLE IF NOT EXISTS borradores (
+                        clave TEXT PRIMARY KEY,
+                        tipo TEXT NOT NULL,
+                        paciente_id INTEGER REFERENCES pacientes(id) ON DELETE CASCADE,
+                        consulta_id INTEGER REFERENCES consultas(id) ON DELETE CASCADE,
+                        contenido TEXT NOT NULL,
+                        actualizado TEXT NOT NULL
+                    )
+                    """);
             agregarColumna(c, "consultas", "edad", "INTEGER");
             agregarColumna(c, "consultas", "peso_unidad", "TEXT DEFAULT 'kg'");
             agregarColumna(c, "consultas", "peso_registrado", "REAL");
@@ -82,7 +92,8 @@ public class Puente {
         if (!Files.exists(archivo) || Files.size(archivo) == 0) return;
         try (var c = conexion()) {
             if (query(c, "SELECT name FROM sqlite_master WHERE type='table' AND name='pacientes'").isEmpty()) return;
-            if (existeColumna(c, "pacientes", "app") && existeColumna(c, "examenes_lab", "glob_rojos")) return;
+            if (existeColumna(c, "pacientes", "app") && existeColumna(c, "examenes_lab", "glob_rojos")
+                    && !query(c, "SELECT name FROM sqlite_master WHERE type='table' AND name='borradores'").isEmpty()) return;
             Path carpeta = carpetaRespaldo();
             Files.createDirectories(carpeta);
             Path copia = carpeta.resolve("antes-actualizacion-1.0.2-" + LocalDate.now() + "-" + UUID.randomUUID() + ".db");
@@ -157,7 +168,92 @@ public class Puente {
             for(int i=0;i<campos.length;i++){var v=o.get(campos[i]);p.setObject(i+1,v==null||v.isJsonNull()?null:v.getAsString());}p.executeUpdate();
         }try(var s=c.createStatement();var r=s.executeQuery("SELECT last_insert_rowid()")){r.next();return r.getLong(1);}
     }
-    public String crearPaciente(String json){return respuesta(()->{var o=JsonParser.parseString(json).getAsJsonObject();if(!o.has("nombre")||o.get("nombre").getAsString().isBlank())throw new IllegalArgumentException();validarEdad(o);try(var c=conexion()){long id=insertar(c,"pacientes",new String[]{"nombre","fecha_nacimiento","edad","telefono","direccion","alergias","app"},o);return query(c,"SELECT * FROM pacientes WHERE id=?",id).get(0);}});}
+    public String crearPaciente(String json) {
+        return respuesta(() -> {
+            var datos = JsonParser.parseString(json).getAsJsonObject();
+            if (!datos.has("nombre") || datos.get("nombre").getAsString().isBlank()) throw new IllegalArgumentException();
+            validarEdad(datos);
+            try (var c = conexion()) {
+                c.setAutoCommit(false);
+                try {
+                    long id = insertar(c, "pacientes", new String[]{"nombre","fecha_nacimiento","edad","telefono","direccion","alergias","app"}, datos);
+                    borrarBorrador(c, "paciente", 0, 0);
+                    var paciente = query(c, "SELECT * FROM pacientes WHERE id=?", id).get(0);
+                    c.commit();
+                    return paciente;
+                } catch (Exception error) { c.rollback(); throw error; }
+            }
+        });
+    }
+
+    private String claveBorrador(String tipo, int pacienteId, int consultaId) {
+        if (!Set.of("paciente", "consulta").contains(tipo) || pacienteId < 0 || consultaId < 0
+                || (tipo.equals("consulta") && pacienteId == 0) || (tipo.equals("paciente") && consultaId != 0)) {
+            throw new IllegalArgumentException();
+        }
+        return tipo + ":" + pacienteId + ":" + consultaId;
+    }
+
+    private void validarDestinoBorrador(Connection c, String tipo, int pacienteId, int consultaId) throws SQLException {
+        claveBorrador(tipo, pacienteId, consultaId);
+        if (pacienteId > 0 && query(c, "SELECT id FROM pacientes WHERE id=?", pacienteId).isEmpty()) throw new IllegalArgumentException();
+        if (consultaId > 0 && query(c, "SELECT id FROM consultas WHERE id=? AND paciente_id=?", consultaId, pacienteId).isEmpty()) throw new IllegalArgumentException();
+    }
+
+    private void borrarBorrador(Connection c, String tipo, int pacienteId, int consultaId) throws SQLException {
+        try (var s = c.prepareStatement("DELETE FROM borradores WHERE clave=?")) {
+            s.setString(1, claveBorrador(tipo, pacienteId, consultaId));
+            s.executeUpdate();
+        }
+    }
+
+    public String guardarBorrador(String tipo, int pacienteId, int consultaId, String contenido) {
+        return respuesta(() -> {
+            var datos = JsonParser.parseString(contenido).getAsJsonObject();
+            if (!datos.has("campos") || !datos.get("campos").isJsonObject()) throw new IllegalArgumentException();
+            try (var c = conexion()) {
+                validarDestinoBorrador(c, tipo, pacienteId, consultaId);
+                String actualizado = LocalDateTime.now().toString();
+                try (var s = c.prepareStatement("""
+                        INSERT INTO borradores(clave,tipo,paciente_id,consulta_id,contenido,actualizado) VALUES(?,?,?,?,?,?)
+                        ON CONFLICT(clave) DO UPDATE SET contenido=excluded.contenido,actualizado=excluded.actualizado
+                        """)) {
+                    s.setString(1, claveBorrador(tipo, pacienteId, consultaId));
+                    s.setString(2, tipo);
+                    s.setObject(3, pacienteId == 0 ? null : pacienteId);
+                    s.setObject(4, consultaId == 0 ? null : consultaId);
+                    s.setString(5, contenido);
+                    s.setString(6, actualizado);
+                    s.executeUpdate();
+                }
+                return Map.of("actualizado", actualizado);
+            }
+        });
+    }
+
+    public String obtenerBorrador(String tipo, int pacienteId, int consultaId) {
+        return respuesta(() -> {
+            try (var c = conexion()) {
+                var filas = query(c, "SELECT * FROM borradores WHERE clave=?", claveBorrador(tipo, pacienteId, consultaId));
+                return filas.isEmpty() ? JsonNull.INSTANCE : filas.get(0);
+            }
+        });
+    }
+
+    public String listarBorradores() {
+        return respuesta(() -> {
+            try (var c = conexion()) {
+                return query(c, "SELECT b.*,p.nombre FROM borradores b LEFT JOIN pacientes p ON p.id=b.paciente_id ORDER BY b.actualizado DESC,b.clave");
+            }
+        });
+    }
+
+    public String eliminarBorrador(String tipo, int pacienteId, int consultaId) {
+        return respuesta(() -> {
+            try (var c = conexion()) { borrarBorrador(c, tipo, pacienteId, consultaId); }
+            return Map.of("mensaje", "Borrador descartado.");
+        });
+    }
 
     public String eliminarPaciente(int pacienteId) {
         return respuesta(() -> {
@@ -203,6 +299,8 @@ public class Puente {
             String cambios = String.join(",", campos.stream().map(campo -> campo + "=?").toList());
             if (datos.has("edad")) cambios += ",fecha_nacimiento=NULL";
             try (var c = conexion(); var sentencia = c.prepareStatement("UPDATE pacientes SET " + cambios + " WHERE id=?")) {
+                c.setAutoCommit(false);
+                try {
                 int posicion = 1;
                 for (String campo : campos) {
                     var valor = datos.get(campo);
@@ -210,7 +308,11 @@ public class Puente {
                 }
                 sentencia.setInt(posicion, id);
                 if (sentencia.executeUpdate() != 1) throw new IllegalArgumentException();
-                return query(c, "SELECT * FROM pacientes WHERE id=?", id).get(0);
+                borrarBorrador(c, "paciente", id, 0);
+                var paciente = query(c, "SELECT * FROM pacientes WHERE id=?", id).get(0);
+                c.commit();
+                return paciente;
+                } catch (Exception error) { c.rollback(); throw error; }
             }
         });
     }
@@ -271,6 +373,7 @@ public class Puente {
                     limpiar.executeUpdate();
                 }
             }
+            borrarBorrador(c, "consulta", o.get("paciente_id").getAsInt(), consultaId == null ? 0 : consultaId);
             c.commit();return Map.of("id",id);
         }catch(Exception e){c.rollback();throw e;}}
     });}

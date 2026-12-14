@@ -6,7 +6,9 @@ Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Ja
 
 - APP — Antecedentes patológicos personales en el formulario del paciente. Se pueden corregir desde **Editar datos del paciente**, aparecen al atenderlo y en la hoja clínica imprimible.
 - Glóbulos rojos en laboratorio, tanto al crear como al modificar una consulta.
-- Migración de la base existente. Agrega únicamente las columnas `pacientes.app` y `examenes_lab.glob_rojos` en una transacción. Los datos anteriores permanecen y los campos nuevos quedan vacíos hasta que la doctora los llene.
+- Borradores automáticos de altas de pacientes, edición de sus datos y consultas nuevas o en modificación. Cada cambio del formulario se guarda en SQLite, incluidos medicamentos y valores incompletos. Al volver a Inicio o Pacientes aparecen los pendientes por nombre con **Continuar consulta**. Abrir de nuevo el formulario recupera lo escrito, incluso después de cerrar el proceso.
+- Los borradores permanecen separados de la consulta final y no marcan asistencia. **Guardar consulta** finaliza el registro y elimina su borrador en la misma transacción. **Descartar borrador** requiere confirmación. Si el guardado automático falla, se muestra un aviso y se bloquea salir del formulario hasta conservarlo.
+- Migración de la base existente. Agrega las columnas `pacientes.app`, `examenes_lab.glob_rojos` y la tabla `borradores` en una transacción. Los datos anteriores permanecen y los campos nuevos quedan vacíos hasta que la doctora los llene.
 - Respaldo SQLite consistente y verificado antes de migrar. Si el respaldo falla, se detiene el inicio antes de modificar la base. Abrir nuevamente el programa no repite la migración.
 
 ## Actualizar la computadora de la doctora
@@ -18,6 +20,8 @@ Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Ja
 5. Buscar un paciente existente, revisar sus consultas y completar APP desde **Editar datos del paciente**. Los glóbulos rojos se agregan en **Modificar expediente**.
 
 La base instalada permanece en `%LOCALAPPDATA%\FeVidaDatos\expedientes.db`. Los respaldos se guardan en `%LOCALAPPDATA%\FeVidaDatos\respaldos`, salvo que se haya configurado otra carpeta. El instalador contiene el programa y Java; no incluye ni reemplaza una base de pacientes. Se mantiene el identificador de actualización de los instaladores 1.0.0 y 1.0.1.
+
+El acceso directo conserva el nombre **FeVida**. Para retomar lo escrito, entrar a **Pacientes → PACIENTE CON EXPEDIENTE → Continuar consulta**. También se muestran pendientes al abrir el expediente de ese paciente y en Inicio. **Volver sin terminar** conserva el borrador; no confirma cambios clínicos. El guardado automático protege lo que se escriba a partir de esta actualización; los textos que la versión anterior perdió y nunca guardó no se pueden reconstruir mediante esta función.
 
 ## Desarrollo
 
@@ -40,3 +44,14 @@ El 14 de diciembre de 2026 se recuperó el código Java desde los registros loca
 La versión 1.0.2 añade pruebas de migración, conservación de registros, respaldo previo, bloqueo ante errores de respaldo y persistencia/edición de los nuevos campos. La prueba de interfaz comprueba que aparezcan en la hoja imprimible.
 
 Las bases de pacientes, respaldos, archivos de navegación e instaladores se excluyen de Git. Este repositorio debe contener únicamente código, recursos y documentación.
+
+## Generar el instalador
+
+Con JDK 21 y WiX Toolset 3 disponibles
+
+```powershell
+$env:WIX_HOME='C:\herramientas\wix314'
+.\empaquetar.ps1
+```
+
+El script compila, prueba y genera el MSI con Java incluido dentro de `target/entrega-1.0.2-…/instalador`. Mantiene el identificador de actualización de las versiones anteriores. El MSI no está firmado con un certificado de editor.

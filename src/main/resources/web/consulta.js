@@ -6,7 +6,7 @@ function iniciar(){
     seguro(()=>{
         paciente=api('obtenerPaciente',pacienteId);
         const ahora=new Date(),hora=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
-        document.getElementById('contenido').innerHTML='<header class="top"><div><h1>Añadir consulta</h1><p class="paciente">'+esc(paciente.nombre)+'</p></div></header><p class="alergias"><b>Alergias conocidas</b> '+esc(paciente.alergias||'Sin registrar')+'</p><div class="antecedentes"><b>APP — Antecedentes patológicos personales</b><p class="texto-clinico">'+esc(paciente.app||'Sin registrar')+'</p></div><p class="ayuda" id="atajos-formulario">Enter avanza · ↑ y ↓ recorren los campos · Shift+Enter agrega un renglón en las notas</p><form id="consulta" aria-describedby="atajos-formulario"><section class="panel"><h2>Datos de la atención</h2><div class="grid">'+campo('fecha','Fecha de atención','date','required value="'+hoy()+'"')+campo('hora','Hora','time','value="'+hora+'"')+campo('edad','Edad en esta consulta (años)','number','min="0" max="130" step="1"')+'</div></section><section class="panel"><h2>Signos vitales</h2><div class="grid"><div><label for="peso">Peso</label><div class="unidad"><input name="peso" id="peso" type="number" min="0.01" step="any"><select name="peso_unidad" id="peso_unidad" aria-label="Unidad del peso"><option value="lb">Libras</option><option value="kg">kg</option></select></div></div>'+campo('talla','Talla (metros)','number','min="0.01" step="any" placeholder="1.65"')+campo('imc','IMC','text','readonly placeholder="Se calcula solo"')+campo('pa','Presión arterial (mmHg)','text','placeholder="120/80"')+campo('fc','Frecuencia cardíaca (lpm)','number','min="1" step="1"')+campo('fr','Frecuencia respiratoria (rpm)','number','min="1" step="1"')+campo('temperatura','Temperatura (°C)','number','min="0" step="0.1"')+campo('spo2','Saturación O₂ (%)','number','min="0" max="100" step="1"')+'</div></section><section class="panel"><h2>Notas de evolución médica</h2><div class="grid">'+texto('motivo','Motivo y síntomas')+texto('diagnostico','Diagnóstico')+'</div></section><section class="panel"><h2>Exámenes de laboratorio</h2><div class="grid">'+labCampos.map(l=>campo(l[0],l[1],'number','min="0" step="any"')).join('')+texto('otros_examenes','Otros exámenes')+'</div></section><section class="panel"><h2>Plan de tratamiento</h2><div id="medicamentos"></div><button type="button" class="secundario" onclick="agregarMed()">+ Agregar medicamento</button><div style="margin-top:20px">'+texto('indicaciones','Indicaciones')+'</div></section><section class="panel"><h2>Próxima cita <small>(opcional)</small></h2><div class="grid dos">'+campo('proxima_cita_fecha','Fecha','date')+campo('proxima_cita_hora','Hora','time')+'</div></section><div class="guardar"><button type="button" class="secundario" onclick="if(salir())volver()">Cancelar</button><button id="guardar" type="submit">Guardar consulta y ver hoja clínica</button></div></form>';
+        document.getElementById('contenido').innerHTML='<header class="top"><div><h1>Añadir consulta</h1><p class="paciente">'+esc(paciente.nombre)+'</p></div></header><p class="alergias"><b>Alergias conocidas</b> '+esc(paciente.alergias||'Sin registrar')+'</p><div class="antecedentes"><b>APP — Antecedentes patológicos personales</b><p class="texto-clinico">'+esc(paciente.app||'Sin registrar')+'</p></div><p class="ayuda" id="atajos-formulario">Enter avanza · ↑ y ↓ recorren los campos · Shift+Enter agrega un renglón en las notas</p><form id="consulta" aria-describedby="atajos-formulario"><section class="panel"><h2>Datos de la atención</h2><div class="grid">'+campo('fecha','Fecha de atención','date','required value="'+hoy()+'"')+campo('hora','Hora','time','value="'+hora+'"')+campo('edad','Edad en esta consulta (años)','number','min="0" max="130" step="1"')+'</div></section><section class="panel"><h2>Signos vitales</h2><div class="grid"><div><label for="peso">Peso</label><div class="unidad"><input name="peso" id="peso" type="number" min="0.01" step="any"><select name="peso_unidad" id="peso_unidad" aria-label="Unidad del peso"><option value="lb">Libras</option><option value="kg">kg</option></select></div></div>'+campo('talla','Talla (metros)','number','min="0.01" step="any" placeholder="1.65"')+campo('imc','IMC','text','readonly placeholder="Se calcula solo"')+campo('pa','Presión arterial (mmHg)','text','placeholder="120/80"')+campo('fc','Frecuencia cardíaca (lpm)','number','min="1" step="1"')+campo('fr','Frecuencia respiratoria (rpm)','number','min="1" step="1"')+campo('temperatura','Temperatura (°C)','number','min="0" step="0.1"')+campo('spo2','Saturación O₂ (%)','number','min="0" max="100" step="1"')+'</div></section><section class="panel"><h2>Notas de evolución médica</h2><div class="grid">'+texto('motivo','Motivo y síntomas')+texto('diagnostico','Diagnóstico')+'</div></section><section class="panel"><h2>Exámenes de laboratorio</h2><div class="grid">'+labCampos.map(l=>campo(l[0],l[1],'number','min="0" step="any"')).join('')+texto('otros_examenes','Otros exámenes')+'</div></section><section class="panel"><h2>Plan de tratamiento</h2><div id="medicamentos"></div><button type="button" class="secundario" onclick="agregarMed()">+ Agregar medicamento</button><div style="margin-top:20px">'+texto('indicaciones','Indicaciones')+'</div></section><section class="panel"><h2>Próxima cita <small>(opcional)</small></h2><div class="grid dos">'+campo('proxima_cita_fecha','Fecha','date')+campo('proxima_cita_hora','Hora','time')+'</div></section><div class="guardar"><button type="button" class="secundario" onclick="if(salir())volver()">Volver al expediente</button><button id="guardar" type="submit">Guardar consulta y ver hoja clínica</button></div></form>';
         const previas=api('listarConsultas',pacienteId);
         const edad=paciente.edad!=null?paciente.edad:(paciente.fecha_nacimiento?edadPaciente(paciente):(previas.length && previas[0].edad!=null?previas[0].edad:null));
         document.getElementById('edad').value=edad==null?'':edad;
@@ -22,6 +22,11 @@ function iniciar(){
         document.getElementById('consulta').addEventListener('input',()=>{modificado=true;calcularIMC();});
         document.getElementById('peso_unidad').addEventListener('change',()=>{modificado=true;calcularIMC();});
         document.getElementById('consulta').onsubmit=e=>{e.preventDefault();seguro(guardar);};
+        activarBorrador(document.getElementById('consulta'), 'consulta', pacienteId, consultaId||0, {
+            leerMedicamentos: leerMedicamentos,
+            restaurarMedicamentos: restaurarMedicamentos,
+            alRestaurar: calcularIMC
+        });
     });
 }
 function agregarMed(){
@@ -36,18 +41,36 @@ function agregarMed(){
     });
     const quitar=document.createElement('button');
     quitar.type='button';quitar.className='secundario';quitar.textContent='×';quitar.setAttribute('aria-label','Quitar medicamento');
-    quitar.onclick=()=>{fila.remove();modificado=true;};
+    quitar.onclick=()=>{fila.remove();modificado=true;registrarCambioBorrador();};
     fila.appendChild(quitar);document.getElementById('medicamentos').appendChild(fila);
+    registrarCambioBorrador();
+}
+function leerMedicamentos() {
+    return Array.from(document.querySelectorAll('.medicamento')).map(fila => {
+        const datos = {};
+        fila.querySelectorAll('input').forEach(input => datos[input.dataset.campo] = input.value);
+        return datos;
+    });
+}
+function restaurarMedicamentos(medicamentos) {
+    document.getElementById('medicamentos').innerHTML = '';
+    medicamentos.forEach(medicamento => {
+        agregarMed();
+        document.getElementById('medicamentos').lastElementChild.querySelectorAll('input').forEach(input => {
+            input.value = medicamento[input.dataset.campo] || '';
+        });
+    });
 }
 function calcularIMC(){
     const peso=Number(document.getElementById('peso').value),talla=Number(document.getElementById('talla').value);
     const kg=document.getElementById('peso_unidad').value==='lb'?peso*0.45359237:peso;
     document.getElementById('imc').value=peso>0&&talla>0?(kg/(talla*talla)).toFixed(1):'';
 }
-function salir(){return !modificado||confirm('Hay datos sin guardar. ¿Desea salir de la consulta?');}
+function salir(){return guardarBorradorAntesDeSalir();}
 function volver(){sessionStorage.setItem('volverPaciente',pacienteId);if(consultaId)sessionStorage.setItem('volverConsulta',consultaId);location.href='vista-principal.html';}
 function guardar(){
     if(guardando)return;
+    if(!guardarBorradorAntesDeSalir())return;
     const formulario=document.getElementById('consulta');
     if(!formulario.reportValidity())return;
     const datos={paciente_id:pacienteId,laboratorio:{},medicamentos:[]};
@@ -64,7 +87,7 @@ function guardar(){
     const clinicos=['peso','talla','pa','fc','fr','temperatura','spo2','motivo','diagnostico','otros_examenes','indicaciones'];
     if(!clinicos.some(k=>datos[k])&&!Object.values(datos.laboratorio).some(Boolean)&&!datos.medicamentos.length&&!confirm('La consulta está vacía. ¿Desea guardarla?'))return;
     guardando=true;document.getElementById('guardar').disabled=true;
-    try{consultaId?api('actualizarConsulta',consultaId,JSON.stringify(datos)):api('guardarConsulta',JSON.stringify(datos));modificado=false;volver();}
+    try{consultaId?api('actualizarConsulta',consultaId,JSON.stringify(datos)):api('guardarConsulta',JSON.stringify(datos));terminarBorrador();modificado=false;volver();}
     finally{guardando=false;document.getElementById('guardar').disabled=false;}
 }
 

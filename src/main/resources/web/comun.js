@@ -4,7 +4,7 @@ function esc(valor) {
 }
 function api(metodo, ...args) {
     const resultado = JSON.parse(javaApp[metodo](...args));
-    if (resultado.error) throw Error(resultado.error);
+    if (resultado && resultado.error) throw Error(resultado.error);
     return resultado;
 }
 function seguro(accion) {
@@ -28,6 +28,113 @@ function campo(id, titulo, tipo, opciones) {
 }
 function texto(id, titulo) {
     return '<div class="ancho"><label for="'+id+'">'+titulo+'</label><textarea id="'+id+'" name="'+id+'"></textarea></div>';
+}
+let borradorActivo = null;
+function terminarBorrador() { borradorActivo = null; }
+function guardarBorradorAntesDeSalir() {
+    return !borradorActivo || !borradorActivo.formulario.isConnected || borradorActivo.guardar();
+}
+function registrarCambioBorrador() {
+    if (borradorActivo && borradorActivo.formulario.isConnected) borradorActivo.guardar();
+}
+function activarBorrador(formulario, tipo, pacienteId, consultaId, opciones={}) {
+    const leer = () => {
+        const campos = {};
+        new FormData(formulario).forEach((valor, llave) => campos[llave] = valor);
+        return { campos, medicamentos: opciones.leerMedicamentos ? opciones.leerMedicamentos() : [] };
+    };
+    const original = leer();
+    const panel = document.createElement('div');
+    panel.className = 'estado-borrador';
+    panel.innerHTML = '<p id="estado-autoguardado" role="status" aria-live="polite"></p><button type="button" class="secundario" id="descartar-borrador" hidden>Descartar borrador</button>';
+    formulario.before(panel);
+    const etiqueta = panel.querySelector('p');
+    const descartar = panel.querySelector('button');
+    const estado = { formulario, restaurando:false, ultimo:JSON.stringify(original), error:false };
+    const informar = (mensaje, error=false) => {
+        if (etiqueta.textContent !== mensaje) etiqueta.textContent = mensaje;
+        panel.classList.toggle('error-autoguardado', error);
+        estado.error = error;
+    };
+    const restaurar = datos => {
+        estado.restaurando = true;
+        try {
+            formulario.querySelectorAll('[name]').forEach(input => {
+                if (Object.prototype.hasOwnProperty.call(datos.campos, input.name)) input.value = datos.campos[input.name];
+            });
+            if (opciones.restaurarMedicamentos) opciones.restaurarMedicamentos(datos.medicamentos || []);
+            if (opciones.alRestaurar) opciones.alRestaurar();
+        } finally { estado.restaurando = false; }
+    };
+    estado.guardar = () => {
+        if (estado.restaurando) return true;
+        const contenido = JSON.stringify(leer());
+        if (contenido === estado.ultimo && !estado.error) return true;
+        try {
+            api('guardarBorrador', tipo, pacienteId, consultaId, contenido);
+            estado.ultimo = contenido;
+            descartar.hidden = false;
+            informar('Borrador guardado automáticamente. Puede salir y continuar después.');
+            return true;
+        } catch (error) {
+            informar('No se pudo guardar el borrador. Mantenga esta ventana abierta y vuelva a intentar.', true);
+            return false;
+        }
+    };
+    try {
+        const guardado = api('obtenerBorrador', tipo, pacienteId, consultaId);
+        if (guardado) {
+            restaurar(JSON.parse(guardado.contenido));
+            estado.ultimo = JSON.stringify(leer());
+            descartar.hidden = false;
+            informar('Borrador recuperado. Continúe donde lo dejó; aún no es una consulta terminada.');
+        } else informar('Guardado automático activado. Lo que escriba se conservará como borrador.');
+    } catch (error) {
+        // No permitir que un formulario vacío reemplace un borrador que no se pudo leer.
+        formulario.querySelectorAll('input,textarea,select,button').forEach(input => input.disabled = true);
+        informar('No se pudo recuperar el borrador. Vuelva al expediente e intente abrirlo de nuevo.', true);
+        throw error;
+    }
+    descartar.onclick = () => seguro(() => {
+        if (!confirm('¿Descartar lo escrito en este borrador? Los datos ya guardados del expediente se conservan.')) return;
+        api('eliminarBorrador', tipo, pacienteId, consultaId);
+        restaurar(original);
+        estado.ultimo = JSON.stringify(leer());
+        descartar.hidden = true;
+        informar('Borrador descartado. Guardado automático activado.');
+    });
+    formulario.addEventListener('input', estado.guardar);
+    formulario.addEventListener('change', estado.guardar);
+    borradorActivo = estado;
+}
+window.addEventListener('pagehide', guardarBorradorAntesDeSalir);
+window.addEventListener('blur', guardarBorradorAntesDeSalir);
+setInterval(() => {
+    if (borradorActivo && borradorActivo.error) guardarBorradorAntesDeSalir();
+}, 5000);
+
+function mostrarBorradores(destino='borradores-pendientes', pacienteId=null) {
+    const panel = document.getElementById(destino);
+    if (!panel) return;
+    const borradores = api('listarBorradores').filter(b => pacienteId == null || b.paciente_id === pacienteId);
+    panel.hidden = !borradores.length;
+    panel.innerHTML = borradores.length ? '<h2>Continuar lo que dejó pendiente</h2>' + borradores.map((b,i) => {
+        const datos = JSON.parse(b.contenido);
+        const nombre = b.nombre || datos.campos.nombre || 'Paciente nuevo';
+        const titulo = b.tipo === 'paciente' ? 'Datos del paciente' : b.consulta_id ? 'Modificación de consulta' : 'Consulta sin terminar';
+        const ultima = new Date(b.actualizado).toLocaleString('es', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        return '<div class="fila-borrador"><div><strong>' + esc(nombre) + '</strong><br><span>' + titulo + '</span><br><small>Último guardado ' + esc(ultima) + '</small></div>' +
+            '<button type="button" class="continuar-borrador" data-indice="' + i + '">Continuar ' + (b.tipo === 'paciente' ? 'datos del paciente' : 'consulta') + '</button></div>';
+    }).join('') : '';
+    panel.querySelectorAll('.continuar-borrador').forEach(boton => boton.onclick = () => seguro(() => {
+        if (!guardarBorradorAntesDeSalir()) return;
+        const b = borradores[Number(boton.dataset.indice)];
+        if (b.tipo === 'paciente') nuevo(b.paciente_id ? api('obtenerPaciente',b.paciente_id) : null);
+        else {
+            localStorage.setItem('paciente',b.paciente_id);
+            location.href = 'nueva-consulta.html' + (b.consulta_id ? '?consulta=' + b.consulta_id : '');
+        }
+    }));
 }
 let temporizadorAviso;
 function aviso(mensaje) {

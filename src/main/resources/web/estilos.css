@@ -226,3 +226,11 @@ button:not(:disabled):active, .btn:active, .opcion-inicio:hover, .opcion-inicio:
 .antecedentes { padding: 12px 16px; margin: 12px 0; border: 1px solid #d8cec4; border-radius: 8px; background: #faf8f5; }
 .antecedentes p { margin: 6px 0 0; }
 @media print { .antecedentes { break-inside: avoid; background: white; } }
+.estado-borrador { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 16px 0 24px; padding: 12px 16px; background: #edf4ed; border: 1px solid #b8ccb8; border-radius: 8px; }
+.estado-borrador p { margin: 0; font-size: 15px; }
+.error-autoguardado { color: #9d241c; background: #fff1ef; border-color: #d79e99; }
+.borradores { border-color: #b8ccb8; margin-top: 24px; }
+.fila-borrador { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.fila-borrador + .fila-borrador { border-top: 1px solid var(--borde); }
+@media(max-width:760px) { .estado-borrador, .fila-borrador { align-items: flex-start; flex-direction: column; } }
+@media print { .estado-borrador, .borradores { display: none !important; } }

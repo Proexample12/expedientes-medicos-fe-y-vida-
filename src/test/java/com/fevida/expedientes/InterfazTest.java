@@ -35,7 +35,8 @@ class InterfazTest {
     void registroConsultaHojaAgendaReportesYRespaldoEnWebView() throws Exception {
         var resultado = new CompletableFuture<Void>();
         var puente = new Puente(dir);
-        Platform.startup(() -> {});
+        try { Platform.startup(() -> {}); } catch (IllegalStateException yaIniciada) { }
+        Platform.setImplicitExit(false);
         Platform.runLater(() -> {
             var stage = new Stage();
             var view = new WebView();

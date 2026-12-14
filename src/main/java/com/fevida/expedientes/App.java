@@ -20,6 +20,11 @@ public class App extends Application {
         }
         WebView view = new WebView();
         var engine = view.getEngine();
+        stage.setOnCloseRequest(evento -> {
+            try {
+                if (Boolean.FALSE.equals(engine.executeScript("typeof guardarBorradorAntesDeSalir !== 'function' || guardarBorradorAntesDeSalir()"))) evento.consume();
+            } catch (RuntimeException error) { evento.consume(); }
+        });
         conectarAtajos(view);
         puente.configurarImpresion(() -> {
             var trabajo = javafx.print.PrinterJob.createPrinterJob();

@@ -20,6 +20,8 @@ function refrescarEstadosDelDia() {
     fechaEstadosVisibles = hoy();
 }
 function abrir(vista) {
+    if (!guardarBorradorAntesDeSalir()) return;
+    terminarBorrador();
     detenerDesplazamiento();
     document.querySelectorAll('[data-vista]').forEach(a=>a.classList.toggle('activo',a.dataset.vista===vista));
     location.hash=vista;
@@ -49,6 +51,8 @@ function inicio() {
     document.querySelectorAll('.opcion-inicio').forEach(boton => {
         boton.onclick = () => abrir(boton.dataset.destino);
     });
+    contenido().insertAdjacentHTML('beforeend','<section id="borradores-pendientes" class="panel borradores" hidden></section>');
+    mostrarBorradores();
 }
 function pacientes() {
     clearTimeout(pausa);
@@ -62,17 +66,22 @@ function pacientes() {
         '<span class="opcion-descripcion">Buscar y abrir su hoja clínica</span></button></div>' +
         '<section id="resultados-pacientes" class="panel" hidden><table class="lista"><thead><tr><th>Paciente</th><th>Última consulta</th><th></th></tr></thead>' +
         '<tbody id="tabla"></tbody></table><div id="paginacion" class="pager" aria-label="Páginas de pacientes"></div></section>' +
-        '<div id="trabajo-paciente"></div>';
+        '<section id="borradores-pendientes" class="panel borradores" hidden></section><div id="trabajo-paciente"></div>';
+    mostrarBorradores();
 }
 function pacientesConExpediente() {
     seguro(buscar);
+    seguro(mostrarBorradores);
     document.getElementById('buscar').focus();
 }
 function zonaPaciente() {
+    if (!guardarBorradorAntesDeSalir()) throw Error('No se pudo conservar lo escrito. Mantenga el formulario abierto y vuelva a intentar.');
+    terminarBorrador();
     clearTimeout(pausa);
     if (!document.getElementById('trabajo-paciente')) pacientes();
     document.getElementById('resultados-pacientes').hidden = true;
     document.getElementById('opciones-pacientes').hidden = true;
+    document.getElementById('borradores-pendientes').hidden = true;
     return document.getElementById('trabajo-paciente');
 }
 
@@ -95,7 +104,7 @@ function nuevo(paciente=null,consultaId=null){
     detenerDesplazamiento();
     const zona=zonaPaciente();
     const editando=paciente!==null;
-    zona.innerHTML='<button class="enlace volver" id="volver-paciente">← '+(editando?'Expediente':'Pacientes')+'</button><header class="top"><h2 class="titulo-paciente">'+(editando?'Editar datos del paciente':'Paciente nuevo')+'</h2></header><p class="ayuda" id="atajos-formulario">Enter avanza · ↑ y ↓ recorren los campos · Shift+Enter agrega un renglón en las notas</p><form id="alta" aria-describedby="atajos-formulario"><section class="panel"><div class="grid dos">'+campo('nombre','Nombre completo','text','required maxlength="200"')+campo('edad','Edad (años)','number','min="0" max="130" step="1"')+campo('telefono','Teléfono','tel')+campo('direccion','Dirección')+texto('alergias','Alergias conocidas')+texto('app','APP — Antecedentes patológicos personales (enfermedades crónicas)')+'</div></section><div class="acciones"><button>'+(editando?'Guardar cambios':'Guardar paciente y abrir expediente')+'</button><button type="button" id="cancelar-paciente" class="secundario">Cancelar</button></div></form>';
+    zona.innerHTML='<button class="enlace volver" id="volver-paciente">← '+(editando?'Expediente':'Pacientes')+'</button><header class="top"><h2 class="titulo-paciente">'+(editando?'Editar datos del paciente':'Paciente nuevo')+'</h2></header><p class="ayuda" id="atajos-formulario">Enter avanza · ↑ y ↓ recorren los campos · Shift+Enter agrega un renglón en las notas</p><form id="alta" aria-describedby="atajos-formulario"><section class="panel"><div class="grid dos">'+campo('nombre','Nombre completo','text','required maxlength="200"')+campo('edad','Edad (años)','number','min="0" max="130" step="1"')+campo('telefono','Teléfono','tel')+campo('direccion','Dirección')+texto('alergias','Alergias conocidas')+texto('app','APP — Antecedentes patológicos personales (enfermedades crónicas)')+'</div></section><div class="acciones"><button>'+(editando?'Guardar cambios':'Guardar paciente y abrir expediente')+'</button><button type="button" id="cancelar-paciente" class="secundario">Volver sin terminar</button></div></form>';
     const edadInicial=editando?edadPaciente(paciente):null;
     if(editando){
         ['nombre','telefono','direccion','alergias','app'].forEach(campo=>{
@@ -110,6 +119,7 @@ function nuevo(paciente=null,consultaId=null){
     animarEntrada(zona);
     document.getElementById('alta').onsubmit=e=>{
         e.preventDefault();
+        if(!guardarBorradorAntesDeSalir())return;
         if(!e.target.reportValidity())return;
         seguro(()=>{
             const datos={};
@@ -120,10 +130,12 @@ function nuevo(paciente=null,consultaId=null){
             const guardado=editando
                 ?api('actualizarPaciente',paciente.id,JSON.stringify(datos))
                 :api('crearPaciente',JSON.stringify(datos));
+            terminarBorrador();
             ficha(guardado.id,consultaId);
             aviso(editando?'Datos del paciente actualizados':'Paciente guardado');
         });
     };
+    activarBorrador(document.getElementById('alta'),'paciente',editando?paciente.id:0,0);
 }
 function editarPaciente(){
     seguro(()=>{
@@ -141,6 +153,8 @@ function ficha(id,consultaId){
     localStorage.setItem('paciente',id);
     document.querySelectorAll('[data-vista]').forEach(a=>a.classList.toggle('activo',a.dataset.vista==='pacientes'));
     zona.innerHTML='<button class="enlace volver" onclick="abrir(\'pacientes\')">← Pacientes</button><header class="top"><div><h2 class="titulo-paciente">'+esc(pacienteActual.nombre)+'</h2><p class="muted">Expediente clínico</p></div><button onclick="anadirConsulta()">+ Añadir consulta</button></header><div class="acciones"><button id="editar-paciente" class="secundario" onclick="editarPaciente()">Editar datos del paciente</button><button id="modificar-expediente" class="secundario" onclick="modificarExpediente()">Modificar expediente</button><button id="imprimir-hoja" class="secundario" onclick="seguro(imprimirHoja)">Imprimir hoja</button></div><div class="acciones acciones-eliminar"><button class="peligro" id="eliminar-expediente" onclick="confirmarEliminarExpediente()">Eliminar expediente</button></div><section id="notas-asistencia" class="notas-asistencia" hidden></section><div id="visor"></div>';
+    zona.insertAdjacentHTML('afterbegin','<section id="borradores-expediente" class="panel borradores" hidden></section>');
+    mostrarBorradores('borradores-expediente',id);
     mostrarInasistencias();mostrarHoja();window.scrollTo(0,0);
     animarEntrada(zona);
 }
