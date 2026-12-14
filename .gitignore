@@ -1,0 +1,15 @@
+target/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+respaldos/
+interfaz/
+navegador/
+.idea/
+*.iml
+.DS_Store
+*.msi
+*.exe
+*.log

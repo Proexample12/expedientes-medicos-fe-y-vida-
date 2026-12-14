@@ -1,1 +1,42 @@
-# expedientes-medicos-fe-y-vida-
+# Expedientes médicos Fe y Vida
+
+Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Java 21, JavaFX WebView y SQLite. Trabaja localmente, sin conexión a internet durante la atención.
+
+## Versión 1.0.2
+
+- APP — Antecedentes patológicos personales en el formulario del paciente. Se pueden corregir desde **Editar datos del paciente**, aparecen al atenderlo y en la hoja clínica imprimible.
+- Glóbulos rojos en laboratorio, tanto al crear como al modificar una consulta.
+- Migración de la base existente. Agrega únicamente las columnas `pacientes.app` y `examenes_lab.glob_rojos` en una transacción. Los datos anteriores permanecen y los campos nuevos quedan vacíos hasta que la doctora los llene.
+- Respaldo SQLite consistente y verificado antes de migrar. Si el respaldo falla, se detiene el inicio antes de modificar la base. Abrir nuevamente el programa no repite la migración.
+
+## Actualizar la computadora de la doctora
+
+1. Abrir la versión actual y crear un respaldo desde **Respaldo**. Guardar también una copia fuera de esa computadora.
+2. Cerrar todas las ventanas de Fe y Vida.
+3. Ejecutar `FeVida-Instalador-1.0.2.msi` con el mismo usuario de Windows y conservar la carpeta de instalación existente. No es necesario desinstalar la versión anterior.
+4. Abrir Fe y Vida. Al primer inicio se crea `antes-actualizacion-1.0.2-…db` y se añaden los campos nuevos.
+5. Buscar un paciente existente, revisar sus consultas y completar APP desde **Editar datos del paciente**. Los glóbulos rojos se agregan en **Modificar expediente**.
+
+La base instalada permanece en `%LOCALAPPDATA%\FeVidaDatos\expedientes.db`. Los respaldos se guardan en `%LOCALAPPDATA%\FeVidaDatos\respaldos`, salvo que se haya configurado otra carpeta. El instalador contiene el programa y Java; no incluye ni reemplaza una base de pacientes. Se mantiene el identificador de actualización de los instaladores 1.0.0 y 1.0.1.
+
+## Desarrollo
+
+Configurar `JAVA_HOME` con un JDK 21 y ejecutar en Windows
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd package
+.\mvnw.cmd javafx:run
+```
+
+`iniciar.cmd` inicia la aplicación desde el código. La primera compilación necesita internet para descargar Maven y dependencias. En desarrollo se usa una base local en la carpeta de trabajo. `-Dexpedientes.dir=RUTA` permite elegir otra carpeta; `-Dexpedientes.respaldos=RUTA` configura los respaldos. Las pruebas usan carpetas temporales y datos ficticios.
+
+Los módulos incluyen menú principal, pacientes, hoja clínica con flechas para recorrer consultas, edición de pacientes y consultas, impresión, agenda mensual, asistencia según consultas guardadas, reportes y respaldo. Enter y las flechas verticales recorren los campos del formulario; Shift+Enter agrega un renglón en las notas.
+
+## Recuperación y verificación
+
+El 14 de diciembre de 2026 se recuperó el código Java desde los registros locales del trabajo previo y la interfaz desde el instalador 1.0.1. Antes de añadir las funciones de esta versión se verificó que las instrucciones compiladas de las tres clases Java coincidieran con las del instalador 1.0.1, y pasaron las 15 pruebas anteriores.
+
+La versión 1.0.2 añade pruebas de migración, conservación de registros, respaldo previo, bloqueo ante errores de respaldo y persistencia/edición de los nuevos campos. La prueba de interfaz comprueba que aparezcan en la hoja imprimible.
+
+Las bases de pacientes, respaldos, archivos de navegación e instaladores se excluyen de Git. Este repositorio debe contener únicamente código, recursos y documentación.
