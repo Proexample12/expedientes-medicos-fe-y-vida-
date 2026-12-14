@@ -46,6 +46,10 @@ class InterfazTest {
             puente.configurarImpresion(() -> {
                 String texto = motor.executeScript("document.querySelector('.hoja').textContent").toString();
                 assertTrue(texto.contains(impresiones.get() == 0 ? "Control ficticio actual" : "Control ficticio previo"));
+                var ajuste = com.google.gson.JsonParser.parseString(motor.executeScript("prepararImpresion(714,1044)").toString()).getAsJsonObject();
+                assertTrue(ajuste.get("alto").getAsDouble() <= ajuste.get("altoPagina").getAsDouble());
+                assertTrue(motor.executeScript("document.getElementById('pagina-impresion').textContent").toString().contains("Antecedente ficticio inicial"));
+                motor.executeScript("limpiarImpresion()");
                 impresiones.incrementAndGet();
                 return "";
             });
@@ -116,6 +120,8 @@ class InterfazTest {
                         paso[0] = 1;
                         motor.load(App.class.getResource("/web/nueva-consulta.html").toExternalForm());
                     } else if (paso[0] == 1) {
+                        assertEquals(true, motor.executeScript("document.getElementById('signos-vitales').nextElementSibling.id === 'antecedentes-consulta'"));
+                        assertTrue(motor.executeScript("document.getElementById('antecedentes-consulta').textContent").toString().contains("Antecedente ficticio inicial"));
                         assertEquals(java.time.LocalDate.now().toString(), motor.executeScript("document.getElementById('fecha').value"));
                         motor.executeScript("document.getElementById('fecha').parentElement.querySelector('button').click(); document.querySelector('#calendario-fecha .selector-ano').value='2025'; document.querySelector('#calendario-fecha .selector-ano').dispatchEvent(new Event('change')); document.querySelector('#calendario-fecha .selector-mes').value='8'; document.querySelector('#calendario-fecha .selector-mes').dispatchEvent(new Event('change')); document.querySelector('#calendario-fecha [data-fecha=\\\"2025-08-15\\\"]').click()");
                         assertEquals("2025-08-15", motor.executeScript("document.getElementById('fecha').value"));

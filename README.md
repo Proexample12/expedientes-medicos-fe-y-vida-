@@ -2,7 +2,14 @@
 
 Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Java 21, JavaFX WebView y SQLite. Trabaja localmente, sin conexión a internet durante la atención.
 
-## Versión 1.0.2
+## Versión 1.0.3
+
+- Al llenar una consulta, las alergias y APP aparecen en un bloque destacado inmediatamente debajo de los signos vitales.
+- Impresión de la consulta seleccionada en una sola página A4 vertical. Se mide el contenido completo y se elige entre dos columnas o una disposición continua con el mayor tamaño de letra que cabe. Los datos de la consulta y el laboratorio se compactan para aprovechar el papel. Las notas excepcionalmente extensas usan letra más pequeña; no se eliminan datos para ajustarlas.
+- Se configura A4 en el trabajo de impresión y se evita la segunda página vacía que puede generar WebKit. El ajuste se hace sobre una copia de la hoja; al terminar se conserva la vista del expediente y su posición.
+- Actualización compatible con las instalaciones anteriores, el mismo acceso directo FeVida y la misma base de datos. Esta versión no cambia su estructura y conserva el guardado automático de borradores.
+
+## Funciones incorporadas en 1.0.2
 
 - APP — Antecedentes patológicos personales en el formulario del paciente. Se pueden corregir desde **Editar datos del paciente**, aparecen al atenderlo y en la hoja clínica imprimible.
 - Glóbulos rojos en laboratorio, tanto al crear como al modificar una consulta.
@@ -15,8 +22,8 @@ Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Ja
 
 1. Abrir la versión actual y crear un respaldo desde **Respaldo**. Guardar también una copia fuera de esa computadora.
 2. Cerrar todas las ventanas de Fe y Vida.
-3. Ejecutar `FeVida-Instalador-1.0.2.msi` con el mismo usuario de Windows y conservar la carpeta de instalación existente. No es necesario desinstalar la versión anterior.
-4. Abrir Fe y Vida. Al primer inicio se crea `antes-actualizacion-1.0.2-…db` y se añaden los campos nuevos.
+3. Ejecutar `FeVida-Instalador-1.0.3.msi` con el mismo usuario de Windows y conservar la carpeta de instalación existente. No es necesario desinstalar la versión anterior.
+4. Abrir Fe y Vida. Si la base aún no tiene APP, glóbulos rojos o borradores, primero se crea `antes-actualizacion-1.0.2-…db` y luego se añaden. Si ya se actualizó a 1.0.2, se usa directamente la base existente.
 5. Buscar un paciente existente, revisar sus consultas y completar APP desde **Editar datos del paciente**. Los glóbulos rojos se agregan en **Modificar expediente**.
 
 La base instalada permanece en `%LOCALAPPDATA%\FeVidaDatos\expedientes.db`. Los respaldos se guardan en `%LOCALAPPDATA%\FeVidaDatos\respaldos`, salvo que se haya configurado otra carpeta. El instalador contiene el programa y Java; no incluye ni reemplaza una base de pacientes. Se mantiene el identificador de actualización de los instaladores 1.0.0 y 1.0.1.
@@ -43,6 +50,8 @@ El 14 de diciembre de 2026 se recuperó el código Java desde los registros loca
 
 La versión 1.0.2 añade pruebas de migración, conservación de registros, respaldo previo, bloqueo ante errores de respaldo y persistencia/edición de los nuevos campos. La prueba de interfaz comprueba que aparezcan en la hoja imprimible.
 
+La versión 1.0.3 comprueba la ubicación de antecedentes y el ajuste al área A4. La prueba opcional `ImpresionA4Test` usa exclusivamente **Microsoft Print to PDF** de Windows para generar consultas cortas, largas y excepcionalmente extensas, verificando una página por archivo. Se ejecuta con `mvnw.cmd -Dfevida.pruebaPdf=true test`. Los archivos de prueba quedan en `target/impresion-a4` y usan datos ficticios.
+
 Las bases de pacientes, respaldos, archivos de navegación e instaladores se excluyen de Git. Este repositorio debe contener únicamente código, recursos y documentación.
 
 ## Generar el instalador
@@ -54,4 +63,4 @@ $env:WIX_HOME='C:\herramientas\wix314'
 .\empaquetar.ps1
 ```
 
-El script compila, prueba y genera el MSI con Java incluido dentro de `target/entrega-1.0.2-…/instalador`. Mantiene el identificador de actualización de las versiones anteriores. El MSI no está firmado con un certificado de editor.
+El script compila, prueba y genera el MSI con Java incluido dentro de `target/entrega-1.0.3-…/instalador`. Mantiene el identificador de actualización de las versiones anteriores. El MSI no está firmado con un certificado de editor.

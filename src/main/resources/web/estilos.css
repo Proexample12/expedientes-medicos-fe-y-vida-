@@ -234,3 +234,46 @@ button:not(:disabled):active, .btn:active, .opcion-inicio:hover, .opcion-inicio:
 .fila-borrador + .fila-borrador { border-top: 1px solid var(--borde); }
 @media(max-width:760px) { .estado-borrador, .fila-borrador { align-items: flex-start; flex-direction: column; } }
 @media print { .estado-borrador, .borradores { display: none !important; } }
+#antecedentes-consulta { border: 2px solid var(--cafe-medio); }
+#antecedentes-consulta h2 { margin-bottom: 12px; }
+#antecedentes-consulta .alergias { margin: 0 0 12px; }
+#antecedentes-consulta .antecedentes { margin: 0; }
+
+/* La copia de impresión se mide con estas mismas reglas antes de paginar. */
+#pagina-impresion { position: absolute; top: 0; left: -100000px; overflow: hidden; color: #231b14; background: white; }
+.hoja.hoja-impresion { position: absolute; top: 0; left: 0; margin: 0; padding: 0; max-width: none; border: 0; box-shadow: none; line-height: 1.22; transform-origin: top left; }
+.hoja-impresion, .hoja-impresion * { box-sizing: border-box; overflow-wrap: anywhere; }
+.hoja-impresion h2, .hoja-impresion h3 { font-size: 1em; margin: 0 0 .35em; }
+.hoja-impresion p { font-size: inherit; margin: .2em 0 .5em; }
+.hoja-impresion .membrete { gap: 1em; padding: 0 0 .5em; border-bottom: 2px double #4a2f17; }
+.hoja-impresion .membrete img { width: 5.5em; }
+.hoja-impresion .membrete h2 { font-size: 1.14em; margin: 0; }
+.hoja-impresion .membrete p { font-size: .82em; margin: .2em 0; }
+.hoja-impresion .titulo-hoja { font-size: 1.05em; letter-spacing: .03em; margin: .5em 0; }
+.hoja-impresion .datos-paciente { grid-template-columns: 2fr 1fr; padding: .45em; gap: .25em .6em; font-size: inherit; }
+.hoja-impresion .datos-paciente p { margin: 0; }
+.hoja-impresion .historia-impresion { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; margin: .45em 0; }
+.hoja-impresion .historia-impresion > * { font-size: inherit; border: 1px solid #b1a697; border-radius: 0; padding: .4em; margin: 0; background: white; }
+.hoja-impresion .antecedentes p { margin: .2em 0 0; }
+.hoja-impresion .signos-impresion { border: 1px solid #b1a697; padding: .4em; margin-bottom: .5em; }
+.hoja-impresion .signos-impresion dl { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .4em; margin: 0; }
+.hoja-impresion .signos-impresion dt { font-size: .78em; font-weight: 600; }
+.hoja-impresion .signos-impresion dd { font-size: inherit; margin: .1em 0 0; }
+.hoja-impresion .papel { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); min-height: 0; border: 1px solid #b1a697; }
+.hoja-impresion .papel > section { min-width: 0; padding: .5em; border-top: 0; }
+.hoja-impresion .papel > section + section { border-left: 1px solid #b1a697; }
+.hoja-impresion .papel p, .hoja-impresion .papel ol { font-size: inherit; }
+.hoja-impresion .papel h3 { padding-bottom: .25em; }
+.hoja-impresion .papel ol { margin: .4em 0; padding-left: 1.3em; }
+.hoja-impresion .papel li { margin-bottom: .45em; }
+.hoja-impresion .resultados-laboratorio { display: grid; grid-template-columns: 1fr 1fr; gap: .2em .4em; margin: .35em 0; }
+.hoja-impresion .resultados-laboratorio p { margin: 0; }
+.hoja-impresion[data-disposicion="continuo"] .papel { display: block; }
+.hoja-impresion[data-disposicion="continuo"] .papel > section + section { border-left: 0; border-top: 1px solid #b1a697; }
+.hoja-impresion .pie-hoja { font-size: inherit; padding-top: .4em; margin: .4em 0 0; }
+@media print {
+    @page { size: A4 portrait; margin: 0; }
+    body.imprimiendo { display: block; margin: 0; padding: 0; }
+    body.imprimiendo > :not(#pagina-impresion) { display: none !important; }
+    body.imprimiendo #pagina-impresion { position: relative; top: 0; left: 0; margin: 0; padding: 0; break-inside: avoid; }
+}

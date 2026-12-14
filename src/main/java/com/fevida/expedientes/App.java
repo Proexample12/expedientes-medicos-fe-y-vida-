@@ -30,9 +30,10 @@ public class App extends Application {
             var trabajo = javafx.print.PrinterJob.createPrinterJob();
             if (trabajo == null) return "No hay impresoras disponibles. Configure una impresora en Windows.";
             trabajo.getJobSettings().setJobName("Hoja clínica - Fe y Vida");
+            configurarA4(trabajo);
             if (!trabajo.showPrintDialog(stage)) return "";
             try {
-                engine.print(trabajo);
+                imprimirEnA4(engine, trabajo);
                 return trabajo.endJob() ? "Hoja enviada a la impresora." : "No se pudo completar la impresión. Revise la impresora.";
             } catch (RuntimeException error) {
                 trabajo.cancelJob();
@@ -68,6 +69,27 @@ public class App extends Application {
         stage.setY(limites.getMinY());
         stage.show();
         puente.respaldoDiario();
+    }
+    static void configurarA4(javafx.print.PrinterJob trabajo) {
+        var pagina = trabajo.getPrinter().createPageLayout(javafx.print.Paper.A4,
+                javafx.print.PageOrientation.PORTRAIT, 28.35, 28.35, 28.35, 28.35);
+        trabajo.getJobSettings().setPageLayout(pagina);
+    }
+
+    static void imprimirEnA4(javafx.scene.web.WebEngine motor, javafx.print.PrinterJob trabajo) {
+        // Volver a aplicar A4 si el diálogo cambió de impresora o tamaño de papel.
+        configurarA4(trabajo);
+        var pagina = trabajo.getJobSettings().getPageLayout();
+        try {
+            // El controlador usa puntos (72/pulgada); el DOM mide píxeles CSS (96/pulgada).
+            motor.executeScript("prepararImpresion(" + pagina.getPrintableWidth() * 96 / 72 + "," + pagina.getPrintableHeight() * 96 / 72 + ")");
+            // Toda la consulta ya cabe en la primera página. WebKit puede agregar otra vacía
+            // al convertir píxeles a puntos; el rango evita enviar esa página adicional.
+            trabajo.getJobSettings().setPageRanges(new javafx.print.PageRange(1, 1));
+            motor.print(trabajo);
+        } finally {
+            motor.executeScript("limpiarImpresion()");
+        }
     }
     static javafx.geometry.Rectangle2D limitesIniciales(javafx.geometry.Rectangle2D pantalla) {
         double ancho = Math.min(1100, pantalla.getWidth() * 0.92);

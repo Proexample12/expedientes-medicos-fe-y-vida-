@@ -205,7 +205,7 @@ function mostrarHoja(){
     const dato=(v,u)=>v==null||v===''?'—':esc(v)+(u?' '+u:'');
     const vitales=[['Fecha',fecha(c.fecha)],['Hora',dato(c.hora)],['Peso',dato(c.peso_registrado==null?c.peso:c.peso_registrado,c.peso_unidad||'kg')],['Talla',dato(c.talla,'m')],['IMC',dato(c.imc)],['Presión arterial',dato(c.pa,'mmHg')],['Frecuencia cardíaca',dato(c.fc,'lpm')],['Frecuencia respiratoria',dato(c.fr,'rpm')],['Temperatura',dato(c.temperatura,'°C')],['Saturación O₂',dato(c.spo2,'%')]];
     const laboratorios=[['Glóbulos rojos','glob_rojos',''],['Glóbulos blancos','glob_blancos',''],['Neutrófilos','neutrofilos','%'],['Linfocitos','linfocitos','%'],['Eosinófilos','eosinofilos','%'],['Hemoglobina','hemoglobina','g/dL'],['Hematocrito','hematocrito','%'],['Plaquetas','plaquetas','']];
-    visor.innerHTML='<div class="pager" tabindex="-1" aria-label="Consultas del paciente"><button id="consulta-anterior" class="secundario" aria-keyshortcuts="ArrowLeft" title="Consulta anterior (flecha izquierda)" onclick="pasar(1)" '+(indice===consultas.length-1?'disabled':'')+'>← Anterior</button><span>Consulta '+(consultas.length-indice)+' de '+consultas.length+'<br><small>'+fecha(c.fecha)+'</small><br><small>Use ← y → para comparar</small></span><button id="consulta-siguiente" class="secundario" aria-keyshortcuts="ArrowRight" title="Consulta siguiente (flecha derecha)" onclick="pasar(-1)" '+(indice===0?'disabled':'')+'>Siguiente →</button></div><article class="hoja"><header class="membrete"><img src="assets/logo-consultorio.jpg" alt="Fe y Vida"><div><h2>Consultorio Médico Fe y Vida</h2><p>Dra. Shirley Karina Herrera Vallejos<br>Médico y cirujano</p></div></header><h2 class="titulo-hoja">HOJA DE EVOLUCIÓN CLÍNICA</h2><div class="datos-paciente"><p><b>Nombre</b> '+esc(p.nombre)+'</p><p><b>Edad</b> '+dato(edad,'años')+'</p><p><b>Dirección</b> '+dato(p.direccion)+'</p><p><b>Teléfono</b> '+dato(p.telefono)+'</p></div><div class="alergias"><b>Alergias conocidas</b> '+dato(p.alergias)+'</div><div class="antecedentes"><b>APP — Antecedentes patológicos personales</b><p class="texto-clinico">'+dato(p.app)+'</p></div><div class="papel"><section><h3>Datos de la consulta</h3><dl>'+vitales.map(v=>'<dt>'+v[0]+'</dt><dd>'+v[1]+'</dd>').join('')+'</dl></section><section><h3>Notas de evolución médica</h3><b>Motivo y síntomas</b><p class="texto-clinico">'+dato(c.motivo)+'</p><b>Diagnóstico</b><p class="texto-clinico">'+dato(c.diagnostico)+'</p><h3>Exámenes de laboratorio</h3>'+laboratorios.filter(l=>lab[l[1]]!=null).map(l=>'<p><b>'+l[0]+'</b> '+dato(lab[l[1]],l[2])+'</p>').join('')+'<p class="texto-clinico">'+dato(c.otros_examenes)+'</p></section><section><h3>Plan de tratamiento</h3><ol>'+(c.medicamentos||[]).map(m=>'<li><b>'+esc(m.medicamento)+'</b><br>'+[m.dosis,m.frecuencia,m.duracion].filter(Boolean).map(esc).join(' · ')+'</li>').join('')+'</ol><b>Indicaciones</b><p class="texto-clinico">'+dato(c.indicaciones)+'</p></section></div><p class="pie-hoja"><b>Próxima cita</b> '+fecha(c.proxima_cita_fecha)+' '+esc(c.proxima_cita_hora||'')+'</p></article>';
+    visor.innerHTML='<div class="pager" tabindex="-1" aria-label="Consultas del paciente"><button id="consulta-anterior" class="secundario" aria-keyshortcuts="ArrowLeft" title="Consulta anterior (flecha izquierda)" onclick="pasar(1)" '+(indice===consultas.length-1?'disabled':'')+'>← Anterior</button><span>Consulta '+(consultas.length-indice)+' de '+consultas.length+'<br><small>'+fecha(c.fecha)+'</small><br><small>Use ← y → para comparar</small></span><button id="consulta-siguiente" class="secundario" aria-keyshortcuts="ArrowRight" title="Consulta siguiente (flecha derecha)" onclick="pasar(-1)" '+(indice===0?'disabled':'')+'>Siguiente →</button></div><article class="hoja"><header class="membrete"><img src="assets/logo-consultorio.jpg" alt="Fe y Vida"><div><h2>Consultorio Médico Fe y Vida</h2><p>Dra. Shirley Karina Herrera Vallejos<br>Médico y cirujano</p></div></header><h2 class="titulo-hoja">HOJA DE EVOLUCIÓN CLÍNICA</h2><div class="datos-paciente"><p><b>Nombre</b> '+esc(p.nombre)+'</p><p><b>Edad</b> '+dato(edad,'años')+'</p><p><b>Dirección</b> '+dato(p.direccion)+'</p><p><b>Teléfono</b> '+dato(p.telefono)+'</p></div><div class="alergias"><b>Alergias conocidas</b> '+dato(p.alergias)+'</div><div class="antecedentes"><b>APP — Antecedentes patológicos personales</b><p class="texto-clinico">'+dato(p.app)+'</p></div><div class="papel"><section><h3>Datos de la consulta</h3><dl>'+vitales.map(v=>'<dt>'+v[0]+'</dt><dd>'+v[1]+'</dd>').join('')+'</dl></section><section><h3>Notas de evolución médica</h3><b>Motivo y síntomas</b><p class="texto-clinico">'+dato(c.motivo)+'</p><b>Diagnóstico</b><p class="texto-clinico">'+dato(c.diagnostico)+'</p><h3>Exámenes de laboratorio</h3><div class="resultados-laboratorio">'+laboratorios.filter(l=>lab[l[1]]!=null).map(l=>'<p><b>'+l[0]+'</b> '+dato(lab[l[1]],l[2])+'</p>').join('')+'</div><p class="texto-clinico">'+dato(c.otros_examenes)+'</p></section><section><h3>Plan de tratamiento</h3><ol>'+(c.medicamentos||[]).map(m=>'<li><b>'+esc(m.medicamento)+'</b><br>'+[m.dosis,m.frecuencia,m.duracion].filter(Boolean).map(esc).join(' · ')+'</li>').join('')+'</ol><b>Indicaciones</b><p class="texto-clinico">'+dato(c.indicaciones)+'</p></section></div><p class="pie-hoja"><b>Próxima cita</b> '+fecha(c.proxima_cita_fecha)+' '+esc(c.proxima_cita_hora||'')+'</p></article>';
 }
 
 let mesAgenda = hoy().slice(0,7);
@@ -314,6 +314,87 @@ function imprimirHoja() {
     if (!document.querySelector('.hoja') || document.getElementById('confirmacion-eliminar')) return;
     const resultado = api('imprimirHoja');
     if (resultado.mensaje) aviso(resultado.mensaje);
+}
+
+let estadoAntesDeImprimir = null;
+function limpiarImpresion() {
+    document.getElementById('pagina-impresion')?.remove();
+    document.body.classList.remove('imprimiendo');
+    if (estadoAntesDeImprimir) {
+        void document.body.offsetHeight;
+        if (estadoAntesDeImprimir.enfoque?.isConnected) estadoAntesDeImprimir.enfoque.focus({preventScroll:true});
+        window.scrollTo(estadoAntesDeImprimir.x,estadoAntesDeImprimir.y);
+        estadoAntesDeImprimir = null;
+    }
+}
+
+function prepararImpresion(ancho, alto) {
+    limpiarImpresion();
+    const original = document.querySelector('.hoja');
+    if (!original) throw Error('Abra una consulta antes de imprimir.');
+    estadoAntesDeImprimir = {x:window.scrollX,y:window.scrollY,enfoque:document.activeElement};
+    const pagina = document.createElement('div');
+    pagina.id = 'pagina-impresion';
+    pagina.setAttribute('aria-hidden','true');
+    // Un pequeño margen adicional evita páginas vacías por redondeos del controlador.
+    ancho = Math.floor(ancho) - 4;
+    alto = Math.floor(alto) - 4;
+    if (ancho < 100 || alto < 100) throw Error('La impresora no tiene un área A4 válida.');
+    pagina.style.width = ancho + 'px';
+    pagina.style.height = alto + 'px';
+    const hoja = original.cloneNode(true);
+    hoja.classList.add('hoja-impresion');
+    hoja.style.width = ancho + 'px';
+    const historia = document.createElement('div');
+    historia.className = 'historia-impresion';
+    hoja.querySelector('.datos-paciente').after(historia);
+    hoja.querySelectorAll('.alergias,.antecedentes').forEach(nodo => historia.appendChild(nodo));
+    const signos = hoja.querySelector('.papel > section');
+    signos.className = 'signos-impresion';
+    hoja.querySelector('.papel').before(signos);
+    const lista = signos.querySelector('dl');
+    Array.from(lista.querySelectorAll('dt')).forEach(etiqueta => {
+        const valor = etiqueta.nextElementSibling;
+        const par = document.createElement('div');
+        par.append(etiqueta,valor);
+        lista.appendChild(par);
+    });
+    pagina.appendChild(hoja);
+    document.body.appendChild(pagina);
+    const medir = () => ({alto:Math.ceil(hoja.getBoundingClientRect().height), ancho:Math.max(hoja.scrollWidth,Math.ceil(hoja.getBoundingClientRect().width))});
+    let elegido = null;
+    for (let letra = 20; letra >= 10 && !elegido; letra -= .5) {
+        for (const disposicion of ['columnas','continuo']) {
+            hoja.dataset.disposicion = disposicion;
+            hoja.style.fontSize = letra + 'px';
+            const medida = medir();
+            if (medida.alto <= alto && medida.ancho <= ancho) { elegido = {letra,disposicion,...medida,escala:1}; break; }
+        }
+    }
+    if (!elegido) {
+        // Reducir la fuente conservando todo el ancho permite aprovechar también notas extensas.
+        for (const disposicion of ['columnas','continuo']) {
+            hoja.dataset.disposicion = disposicion;
+            let minimo = .5, maximo = 10;
+            for (let paso = 0; paso < 12; paso++) {
+                const letra = (minimo + maximo) / 2;
+                hoja.style.fontSize = letra + 'px';
+                const medida = medir();
+                if (medida.alto <= alto && medida.ancho <= ancho) {
+                    minimo = letra;
+                    if (!elegido || letra > elegido.letra) elegido = {letra,disposicion,...medida,escala:1};
+                } else maximo = letra;
+            }
+        }
+    }
+    if (!elegido) throw Error('No se pudo acomodar el contenido para imprimir.');
+    hoja.dataset.disposicion = elegido.disposicion;
+    hoja.style.fontSize = elegido.letra + 'px';
+    hoja.style.transform = 'scale(' + elegido.escala + ')';
+    pagina.dataset.letra = elegido.letra * elegido.escala;
+    pagina.dataset.escala = elegido.escala;
+    document.body.classList.add('imprimiendo');
+    return JSON.stringify({...elegido,anchoPagina:ancho,altoPagina:alto});
 }
 
 function modificarExpediente() {

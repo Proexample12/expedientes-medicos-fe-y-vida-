@@ -5,7 +5,7 @@ Set-Location -LiteralPath $raiz
 if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME/bin/jpackage.exe")) { throw 'Configure JAVA_HOME con un JDK 21.' }
 if ($WixHome) { $env:PATH = $WixHome + ';' + $env:PATH }
 if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue) -or -not (Get-Command light.exe -ErrorAction SilentlyContinue)) { throw 'Configure WIX_HOME con la carpeta de WiX 3 (candle.exe y light.exe).' }
-$version = '1.0.2'
+$version = '1.0.3'
 $stage = Join-Path $raiz ('target/entrega-' + $version + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path "$stage/input","$stage/imagen","$stage/instalador" -Force | Out-Null
 $argumentosMaven = @('-q','package','dependency:copy-dependencies','-DincludeScope=runtime',"-DoutputDirectory=$stage/input")
