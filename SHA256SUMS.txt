@@ -1,0 +1,8 @@
+dddefff23a5da5bce7b2aa81f45a95536d1b5bf983fb64c5cba9d4366c5cae1a  FeVida-Instalador-1.0.0.msi
+c2cd952885bcc0d3e6df44e295589a827a386eac4e70a9f3ea6ecf4b374c3c0b  FeVida-Codigo-Recuperado-1.0.0.zip
+c3b8bd947dda51d2260fd9bff7837cbe14cc29f5e51ec5f370a871467aa44f39  FeVida-Instalador-1.0.1.msi
+072a74d519047350917c91f934f9b5ec8228a24d12ea93110bdd800700a82f68  FeVida-Codigo-Recuperado-1.0.1.zip
+08c1d823a7ce8dc40b8cc9d778bc08d10bb9926447209f880f1729372ce061d0  FeVida-Instalador-1.0.2.msi
+ff23783009da9aae09952162e1d5b52addbd3fd6f7089bd03f571011ec99596c  FeVida-Codigo-1.0.2.zip
+28721b70288a19467df50da7d80f810be84d11a282137c32b10fc07dcc29854a  FeVida-Instalador-1.0.3.msi
+f7d5b82c6cf8f46112dc0bea1c5e50892ff42e691a9fda299230262ceea95aae  FeVida-Codigo-1.0.3.zip

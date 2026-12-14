@@ -2,6 +2,8 @@
 
 Aplicación de escritorio para Windows del Consultorio Médico Fe y Vida. Usa Java 21, JavaFX WebView y SQLite. Trabaja localmente, sin conexión a internet durante la atención.
 
+**[Descargar instalador 1.0.3 para Windows](https://github.com/Proexample12/expedientes-medicos-fe-y-vida-/releases/download/v1.0.3/FeVida-Instalador-1.0.3.msi)** · [Instaladores y código de todas las versiones](INSTALADORES.md).
+
 ## Versión 1.0.3
 
 - Al llenar una consulta, las alergias y APP aparecen en un bloque destacado inmediatamente debajo de los signos vitales.
